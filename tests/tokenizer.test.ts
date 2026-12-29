@@ -20,15 +20,12 @@ describe("Tokenizer", () => {
       expect(tokenize(input)).toEqual(expected);
     });
 
-    it("should tokenize numbers", () => {
-      const input = "42 -3.14 0.5";
-      const expected: Token[] = [
-        { type: TokenType.NUMBER, value: "42" },
-        { type: TokenType.NUMBER, value: "-3.14" },
-        { type: TokenType.NUMBER, value: "0.5" },
-      ];
-      expect(tokenize(input)).toEqual(expected);
-    });
+    it.each(["42", "-3.14", "0.5"])(
+      "should tokenize %s as a number",
+      (value) => {
+        expect(tokenize(value)).toEqual([{ type: TokenType.NUMBER, value }]);
+      },
+    );
 
     it("should tokenize boolean and null", () => {
       const input = "true false null";
@@ -42,6 +39,14 @@ describe("Tokenizer", () => {
   });
 
   describe("Operators", () => {
+    it("should tokenize a minus after a number as subtraction", () => {
+      expect(tokenize("42 -3.14")).toEqual([
+        { type: TokenType.NUMBER, value: "42" },
+        { type: TokenType.OPERATOR, value: "-" },
+        { type: TokenType.NUMBER, value: "3.14" },
+      ]);
+    });
+
     it("should tokenize arithmetic operators", () => {
       const input = "a + b - c * d / e % f";
       const expected: Token[] = [

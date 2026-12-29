@@ -93,6 +93,22 @@ describe("API Integration Tests", () => {
       expect(evaluate("a / b", context)).toBe(10 / 3);
     });
 
+    it.each(["2-3", "2 -3", "2- 3", "2 - 3"])(
+      "should subtract regardless of whitespace in %s",
+      (expression) => {
+        expect(evaluate(expression)).toBe(-1);
+      },
+    );
+
+    it("should distinguish subtraction from negative operands", () => {
+      expect(evaluate("8-3-2")).toBe(3);
+      expect(evaluate("a-3*b", context)).toBe(1);
+      expect(evaluate("values[0]-0.5", { values: [2] })).toBe(1.5);
+      expect(evaluate("@max(-3, -2)-1")).toBe(-3);
+      expect(evaluate("2+-3")).toBe(-1);
+      expect(evaluate("2- -3")).toBe(5);
+    });
+
     it("should handle operator precedence", () => {
       expect(evaluate("a + b * c", context)).toBe(16); // 10 + (3 * 2)
       expect(evaluate("(a + b) * c", context)).toBe(26); // (10 + 3) * 2

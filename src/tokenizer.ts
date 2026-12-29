@@ -78,6 +78,16 @@ const OPERATOR_START_CHARS = new Set([
   CHAR_GREATER_THAN,
 ]);
 
+// A minus can start a negative literal only where an operand is expected.
+const NEGATIVE_NUMBER_PREFIXES = new Set([
+  TokenType.OPERATOR,
+  TokenType.PAREN_LEFT,
+  TokenType.BRACKET_LEFT,
+  TokenType.COMMA,
+  TokenType.QUESTION,
+  TokenType.COLON,
+]);
+
 // Token type lookup maps for common tokens
 const KEYWORDS = new Map<string, TokenType>([
   ["true", TokenType.BOOLEAN],
@@ -380,7 +390,9 @@ export const tokenize = (expr: string): Token[] => {
       isDigit(charCode) ||
       (charCode === CHAR_MINUS &&
         pos + 1 < length &&
-        isDigit(input.charCodeAt(pos + 1)))
+        isDigit(input.charCodeAt(pos + 1)) &&
+        (tokenCount === 0 ||
+          NEGATIVE_NUMBER_PREFIXES.has(tokens[tokenCount - 1].type)))
     ) {
       tokens[tokenCount++] = readNumber();
       continue;
